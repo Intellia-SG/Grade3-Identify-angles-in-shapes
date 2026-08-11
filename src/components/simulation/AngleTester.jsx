@@ -3,7 +3,7 @@ import ShapeSVG from './ShapeSVG';
 import { SHAPES } from '../../data/shapes';
 import Button from '../shared/Button';
 import Card from '../shared/Card';
-import { distance, findNearestVertex, getSnappingRotation } from '../../utils/angleMath';
+import { getSnappingRotation } from '../../utils/angleMath';
 import { sounds, speak } from '../../utils/audio';
 
 export default function AngleTester({ onComplete, addXP, audioEnabled }) {
@@ -13,7 +13,7 @@ export default function AngleTester({ onComplete, addXP, audioEnabled }) {
   const activeShape = testShapes[shapeIndex];
 
   // Dragging states
-  const [testerPos, setTesterPos] = useState({ x: 260, y: 140 });
+  const [testerPos, setTesterPos] = useState({ x: 460, y: 150 });
   const [testerRotation, setTesterRotation] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [snappedVertex, setSnappedVertex] = useState(null);
@@ -30,7 +30,7 @@ export default function AngleTester({ onComplete, addXP, audioEnabled }) {
   useEffect(() => {
     setTestedVertices({});
     setSnappedVertex(null);
-    setTesterPos({ x: 260, y: 140 });
+    setTesterPos({ x: 460, y: 150 });
     setTesterRotation(0);
   }, [shapeIndex]);
 
@@ -72,16 +72,14 @@ export default function AngleTester({ onComplete, addXP, audioEnabled }) {
     if (!isDragging) return;
     setIsDragging(false);
 
-    // Coordinate translation: The shape SVG is centered at [140, 140] inside a 280x280 box
-    // Let's find if the tester is dropped near any shape vertex
-    // Scale shape coordinates to match playground box (SVG viewBox is 200x200, drawn in a 200x200 box)
-    const svgSize = 200;
+    // Coordinate translation: The shape SVG is centered inside playground
+    const svgSize = 260;
     const viewBoxSize = 200;
     const scale = svgSize / viewBoxSize;
     
-    // The shape is positioned at top-left [30, 10] in the playground
-    const shapeOffsetX = 30;
-    const shapeOffsetY = 10;
+    // The shape is positioned at top-left [40, 20] in the playground
+    const shapeOffsetX = 40;
+    const shapeOffsetY = 20;
 
     let nearest = null;
     let minD = Infinity;
@@ -92,7 +90,7 @@ export default function AngleTester({ onComplete, addXP, audioEnabled }) {
       const vy = v.point[1] * scale + shapeOffsetY;
       
       const d = Math.hypot(testerPos.x - vx, testerPos.y - vy);
-      if (d < 28 && d < minD) {
+      if (d < 36 && d < minD) {
         minD = d;
         nearest = v;
       }
@@ -107,7 +105,6 @@ export default function AngleTester({ onComplete, addXP, audioEnabled }) {
 
       // Rotate to align
       const rot = getSnappingRotation(nearest.id, activeShape);
-      // Adjust rotation: standard SVG rotation
       setTesterRotation(rot);
       setSnappedVertex(nearest);
       speak(`Aligning with vertex ${nearest.label}. Classify this angle!`, audioEnabled);
@@ -130,7 +127,7 @@ export default function AngleTester({ onComplete, addXP, audioEnabled }) {
         setShowFeedback(null);
         setSnappedVertex(null);
         // Reset tester position slightly off-shape so they can drag again
-        setTesterPos({ x: 260, y: 140 });
+        setTesterPos({ x: 460, y: 150 });
         setTesterRotation(0);
       }, 1000);
     } else {
@@ -164,14 +161,14 @@ export default function AngleTester({ onComplete, addXP, audioEnabled }) {
   });
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', gap: '16px' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', gap: '20px' }}>
       <div className="simulate-tip">
         🎯 <strong>Station A:</strong> Drag the blue plastic right-angle tester by its corner onto any shape vertex (marked A, B, C) to check its angle!
       </div>
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%', maxWidth: '500px', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-        <span>Active Shape: <strong>{activeShape.name}</strong></span>
-        <span>Tested: <strong>{Object.keys(testedVertices).length} / {activeShape.vertices.length}</strong></span>
+      <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%', maxWidth: '680px', fontSize: '1.1rem', color: 'var(--text-secondary)', fontWeight: 'bold' }}>
+        <span>Active Shape: <strong style={{ color: 'var(--gold)' }}>{activeShape.name}</strong></span>
+        <span>Tested Corners: <strong style={{ color: 'var(--green-light)' }}>{Object.keys(testedVertices).length} / {activeShape.vertices.length}</strong></span>
       </div>
 
       {/* Interactive Drag & Snap Playground */}
@@ -182,22 +179,23 @@ export default function AngleTester({ onComplete, addXP, audioEnabled }) {
         style={{
           position: 'relative',
           width: '100%',
-          maxWidth: '500px',
-          height: '210px',
+          maxWidth: '680px',
+          height: '300px',
           background: 'rgba(255,255,255,0.05)',
-          border: '1px solid rgba(255,255,255,0.1)',
-          borderRadius: '16px',
+          border: '1.5px solid rgba(255,255,255,0.12)',
+          borderRadius: '20px',
           overflow: 'hidden',
           touchAction: 'none',
           userSelect: 'none'
         }}
       >
         {/* Render SVG Shape */}
-        <div style={{ position: 'absolute', left: '30px', top: '10px', width: '200px', height: '200px' }}>
+        <div style={{ position: 'absolute', left: '40px', top: '20px', width: '260px', height: '260px' }}>
           <ShapeSVG 
             shape={activeShape} 
             highlightedVertexId={snappedVertex?.id}
             vertexColors={vertexColors}
+            style={{ maxWidth: '260px', maxHeight: '260px' }}
           />
         </div>
 
@@ -208,12 +206,12 @@ export default function AngleTester({ onComplete, addXP, audioEnabled }) {
             position: 'absolute',
             left: `${testerPos.x}px`,
             top: `${testerPos.y}px`,
-            width: '80px',
-            height: '80px',
-            marginLeft: '-5px', // offset so corner aligns with pointer
-            marginTop: '-75px', // corner is bottom-left of tester [0, 80]
+            width: '100px',
+            height: '100px',
+            marginLeft: '-5px',
+            marginTop: '-95px', // corner is bottom-left of tester [0, 100]
             transform: `rotate(${testerRotation}deg)`,
-            transformOrigin: '0px 80px', // corner of the tester
+            transformOrigin: '0px 100px', // corner of the tester
             cursor: isDragging ? 'grabbing' : 'grab',
             zIndex: 10,
             pointerEvents: showFeedback ? 'none' : 'auto',
@@ -221,33 +219,33 @@ export default function AngleTester({ onComplete, addXP, audioEnabled }) {
           }}
         >
           {/* Glass-plastic design of right angle ruler */}
-          <svg width="80" height="80" viewBox="0 0 80 80" style={{ overflow: 'visible' }}>
+          <svg width="100" height="100" viewBox="0 0 100 100" style={{ overflow: 'visible' }}>
             {/* Triangular ruler */}
             <polygon 
-              points="0,80 80,80 0,0" 
-              fill="rgba(33, 150, 243, 0.22)" 
-              stroke="rgba(33, 150, 243, 0.75)" 
-              strokeWidth="2.5" 
+              points="0,100 100,100 0,0" 
+              fill="rgba(33, 150, 243, 0.25)" 
+              stroke="rgba(33, 150, 243, 0.85)" 
+              strokeWidth="3" 
             />
             {/* Inner triangle hole cut */}
             <polygon 
-              points="15,70 60,70 15,25" 
+              points="20,85 75,85 20,30" 
               fill="none" 
-              stroke="rgba(33, 150, 243, 0.4)" 
-              strokeWidth="1.5" 
+              stroke="rgba(33, 150, 243, 0.45)" 
+              strokeWidth="2" 
             />
             {/* Grid markings */}
-            <line x1="0" y1="80" x2="0" y2="0" stroke="rgba(33, 150, 243, 0.8)" strokeWidth="3" />
-            <line x1="0" y1="80" x2="80" y2="80" stroke="rgba(33, 150, 243, 0.8)" strokeWidth="3" />
+            <line x1="0" y1="100" x2="0" y2="0" stroke="rgba(33, 150, 243, 0.9)" strokeWidth="3.5" />
+            <line x1="0" y1="100" x2="100" y2="100" stroke="rgba(33, 150, 243, 0.9)" strokeWidth="3.5" />
             {/* Tick ruler marks */}
-            {[10, 20, 30, 40, 50, 60, 70].map(val => (
+            {[15, 30, 45, 60, 75, 90].map(val => (
               <React.Fragment key={val}>
-                <line x1="0" y1={80 - val} x2="6" y2={80 - val} stroke="rgba(33, 150, 243, 0.8)" strokeWidth="1" />
-                <line x1={val} y1="80" x2={val} y2="74" stroke="rgba(33, 150, 243, 0.8)" strokeWidth="1" />
+                <line x1="0" y1={100 - val} x2="8" y2={100 - val} stroke="rgba(33, 150, 243, 0.9)" strokeWidth="1.5" />
+                <line x1={val} y1="100" x2={val} y2="92" stroke="rgba(33, 150, 243, 0.9)" strokeWidth="1.5" />
               </React.Fragment>
             ))}
             {/* Small red target circle at corner */}
-            <circle cx="0" cy="80" r="3.5" fill="#ef5350" />
+            <circle cx="0" cy="100" r="4.5" fill="#ef5350" />
           </svg>
         </div>
 
@@ -256,13 +254,14 @@ export default function AngleTester({ onComplete, addXP, audioEnabled }) {
           <div 
             style={{ 
               position: 'absolute', 
-              right: '20px', 
-              top: '20px', 
-              background: 'rgba(0,0,0,0.5)',
-              padding: '6px 12px',
+              right: '24px', 
+              top: '24px', 
+              background: 'rgba(0,0,0,0.6)',
+              padding: '8px 16px',
               borderRadius: '20px',
-              fontSize: '0.8rem',
+              fontSize: '1rem',
               color: 'white',
+              fontWeight: 'bold',
               pointerEvents: 'none'
             }}
           >
@@ -276,25 +275,25 @@ export default function AngleTester({ onComplete, addXP, audioEnabled }) {
         <Card 
           style={{ 
             width: '100%', 
-            maxWidth: '500px', 
-            padding: '16px', 
+            maxWidth: '680px', 
+            padding: '20px', 
             background: 'var(--bg-card-solid)',
             textAlign: 'center',
             animation: 'slideUp 0.25s ease'
           }}
         >
-          <div style={{ fontSize: '1.05rem', fontWeight: 'bold', marginBottom: '12px' }}>
+          <div style={{ fontSize: '1.25rem', fontWeight: 'bold', marginBottom: '14px' }}>
             Corner {snappedVertex.label} is snapped! How does it match the tester?
           </div>
           
-          <div style={{ display: 'flex', gap: '8px', justifyContent: 'center' }}>
-            <Button onClick={() => handleClassify('smaller')} variant="outline" className="btn-sm" style={{ borderColor: 'var(--gold)', color: 'var(--gold-light)' }}>
+          <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
+            <Button onClick={() => handleClassify('smaller')} variant="outline" className="btn-sm" style={{ borderColor: 'var(--gold)', color: 'var(--gold-light)', fontSize: '1.1rem', padding: '12px 20px' }}>
               Smaller than Right Angle
             </Button>
-            <Button onClick={() => handleClassify('right')} variant="outline" className="btn-sm" style={{ borderColor: 'var(--blue-bright)', color: 'white' }}>
+            <Button onClick={() => handleClassify('right')} variant="outline" className="btn-sm" style={{ borderColor: 'var(--blue-bright)', color: 'white', fontSize: '1.1rem', padding: '12px 20px' }}>
               Right Angle
             </Button>
-            <Button onClick={() => handleClassify('greater')} variant="outline" className="btn-sm" style={{ borderColor: 'var(--coral)', color: 'var(--coral)' }}>
+            <Button onClick={() => handleClassify('greater')} variant="outline" className="btn-sm" style={{ borderColor: 'var(--coral)', color: 'var(--coral)', fontSize: '1.1rem', padding: '12px 20px' }}>
               Greater than Right Angle
             </Button>
           </div>
@@ -307,7 +306,7 @@ export default function AngleTester({ onComplete, addXP, audioEnabled }) {
           className="feedback-overlay"
           style={{ position: 'absolute', width: '100%', height: '100%', borderRadius: '16px', background: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100 }}
         >
-          <div style={{ fontSize: '1.8rem', fontWeight: 'bold', color: showFeedback === 'correct' ? 'var(--green-light)' : 'var(--red-light)', animation: 'bounceIn 0.3s ease' }}>
+          <div style={{ fontSize: '2rem', fontWeight: 'bold', color: showFeedback === 'correct' ? 'var(--green-light)' : 'var(--red-light)', animation: 'bounceIn 0.3s ease' }}>
             {showFeedback === 'correct' ? '🎉 Correct! Well done!' : '❌ Let\'s check again!'}
           </div>
         </div>
@@ -318,10 +317,10 @@ export default function AngleTester({ onComplete, addXP, audioEnabled }) {
         <Button 
           onClick={handleNextShape} 
           variant="green" 
-          className="btn-sm"
-          style={{ marginTop: '8px', animation: 'bounceIn 0.5s ease' }}
+          className="btn-lg"
+          style={{ marginTop: '12px', animation: 'bounceIn 0.5s ease' }}
         >
-          {shapeIndex < testShapes.length - 1 ? 'Next Shape' : 'Complete Station A!'}
+          {shapeIndex < testShapes.length - 1 ? 'Next Shape ➔' : 'Complete Station A!'}
         </Button>
       )}
     </div>

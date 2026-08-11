@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import Card from './shared/Card';
 import Button from './shared/Button';
 import { ArrowRight, HelpCircle } from 'lucide-react';
 import { narrate, stopNarration, sounds, speak } from '../utils/audio';
@@ -15,7 +14,10 @@ export default function WonderPhase({ onNext, audioEnabled }) {
       narrate(wonderNarration(), audioEnabled);
     }, 600);
 
-    return () => stopNarration();
+    return () => {
+      clearTimeout(timer);
+      stopNarration();
+    };
   }, [audioEnabled]);
 
   const handleReveal = () => {
@@ -157,7 +159,7 @@ export default function WonderPhase({ onNext, audioEnabled }) {
             className={`btn-wonder visible`}
             style={{ width: '220px' }}
           >
-            Meet Mei Ling <ArrowRight size={20} />
+            Meet Wei Ming <ArrowRight size={20} />
           </Button>
         )}
       </div>

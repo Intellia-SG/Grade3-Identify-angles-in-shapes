@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import Card from './shared/Card';
 import Button from './shared/Button';
+import PopupModal from './shared/PopupModal';
+import Confetti from './shared/Confetti';
 import ShapeSVG from './simulation/ShapeSVG';
 import { getShapeById } from '../data/shapes';
 import { getQuestionsForWorld } from '../data/questionBank';
 import { sounds, speak, stopNarration, narrate } from '../utils/audio';
-import { worldIntros, worldCompletes, streakNarrations, playWrongNarration } from '../utils/narration';
-import { Star, ShieldAlert, Award, Heart, Flame, ChevronRight, Lock, Play } from 'lucide-react';
+import { worldIntros, worldCompletes, streakNarrations } from '../utils/narration';
+import { ShieldAlert, Award, Heart, Flame, ChevronRight, Lock, Play, Volume2, Lightbulb } from 'lucide-react';
 
 const WORLDS = [
   { name: 'Kite Corner', desc: 'Identify right angles in simple shapes', icon: '🪁', color: '#6366f1' },
@@ -38,12 +40,13 @@ export default function PlayPhase({ session, setSession, onNext, addXP, audioEna
   // Current question states
   const [selectedOption, setSelectedOption] = useState(null);
   const [revealedCorrect, setRevealedCorrect] = useState(false);
-  const [wrongAttempts, setWrongAttempts] = useState([]); // tracks wrong indices picked for current question
-  const [showHint, setShowHint] = useState(null); // null | 'hint1' | 'hint2'
+  const [wrongAttempts, setWrongAttempts] = useState([]);
+  const [activeModal, setActiveModal] = useState(null); // null | 'hint' | 'feedback_correct' | 'feedback_wrong'
 
   // Completion states
   const [levelState, setLevelState] = useState(null); // null | 'complete' | 'failed'
   const [showBadgeModal, setShowBadgeModal] = useState(false);
+  const [showConfetti, setShowConfetti] = useState(false);
 
   // Play audio intro when a world level opens
   useEffect(() => {
@@ -56,10 +59,20 @@ export default function PlayPhase({ session, setSession, onNext, addXP, audioEna
     }
   }, [activeWorld, audioEnabled]);
 
+  // Auto-narrate current question text when question loads
+  useEffect(() => {
+    if (activeWorld !== null && questions.length > 0 && !levelState && questions[questionIndex]) {
+      const q = questions[questionIndex];
+      const timer = setTimeout(() => {
+        speak(q.questionText, audioEnabled, 'question');
+      }, 400);
+      return () => clearTimeout(timer);
+    }
+  }, [questionIndex, activeWorld, questions, levelState, audioEnabled]);
+
   const startWorldLevel = (worldIdx) => {
     sounds.click();
     const wQs = getQuestionsForWorld(worldIdx);
-    // Shuffle the 10 questions to make each attempt fresh
     const shuffledQs = wQs.sort(() => 0.5 - Math.random()).slice(0, 10);
     
     setQuestions(shuffledQs);
@@ -72,8 +85,23 @@ export default function PlayPhase({ session, setSession, onNext, addXP, audioEna
     setSelectedOption(null);
     setRevealedCorrect(false);
     setWrongAttempts([]);
-    setShowHint(null);
+    setActiveModal(null);
     setLevelState(null);
+    setShowConfetti(false);
+  };
+
+  const handleSpeakQuestion = () => {
+    if (questions[questionIndex]) {
+      speak(questions[questionIndex].questionText, audioEnabled, 'question');
+    }
+  };
+
+  const handleOpenHint = () => {
+    sounds.click();
+    setActiveModal('hint');
+    if (questions[questionIndex]) {
+      speak(`Hint: ${questions[questionIndex].hint1}`, audioEnabled, 'instruction');
+    }
   };
 
   const handleOptionClick = (option, optIdx) => {
@@ -95,7 +123,6 @@ export default function PlayPhase({ session, setSession, onNext, addXP, audioEna
       
       // Calculate XP
       let xpEarned = 10;
-      // Streak milestone triggers extra bonus
       if (newStreak > 0 && newStreak % 3 === 0) {
         xpEarned += 10;
         sounds.streak();
@@ -106,60 +133,54 @@ export default function PlayPhase({ session, setSession, onNext, addXP, audioEna
       }
       addXP(xpEarned);
 
-      // Move to next question after delay
-      setTimeout(() => {
-        advanceQuestion();
-      }, 1500);
+      // Trigger encouraging feedback modal
+      setActiveModal('feedback_correct');
+      speak("Excellent! That's correct!", audioEnabled, 'celebration');
+
     } else {
       sounds.wrong();
-      setStreak(0); // break streak
-      setHearts(prev => {
-        const nextH = prev - 1;
-        if (nextH <= 0) {
-          // Level failed
-          setTimeout(() => {
-            setLevelState('failed');
-            speak("Level failed. Let's return to the map and try again!", audioEnabled);
-          }, 800);
-        }
-        return nextH;
-      });
-
+      setStreak(0);
+      const nextH = hearts - 1;
+      setHearts(nextH);
       setWrongAttempts(prev => [...prev, optIdx]);
-      
-      // Show Hints progressively
-      if (wrongAttempts.length === 0) {
-        setShowHint('hint1');
-        speak(currentQ.hint1, audioEnabled);
+
+      if (nextH <= 0) {
+        // Out of hearts - reveal correct answer
+        setRevealedCorrect(true);
+        setTimeout(() => {
+          setLevelState('failed');
+          speak("Level failed. Let's return to the map and try again!", audioEnabled);
+        }, 1200);
       } else {
-        setShowHint('hint2');
-        speak(currentQ.hint2, audioEnabled);
+        // Show wrong attempt feedback
+        setActiveModal('feedback_wrong');
+        speak(currentQ.hint1 || "That's not quite right. Take a close look and try again!", audioEnabled, 'encouragement');
       }
     }
   };
 
   const advanceQuestion = () => {
+    setActiveModal(null);
     setSelectedOption(null);
     setRevealedCorrect(false);
     setWrongAttempts([]);
-    setShowHint(null);
 
     if (questionIndex < 9) {
       setQuestionIndex(prev => prev + 1);
     } else {
       // Completed all 10 questions!
-      const levelScore = score + (revealedCorrect ? 0 : 0); // final level score out of 10
+      const levelScore = score + (revealedCorrect ? 0 : 0);
       const finalStars = levelScore >= 10 ? 3 : levelScore >= 8 ? 2 : levelScore >= 6 ? 1 : 0;
       
       sounds.badge();
       setLevelState('complete');
+      setShowConfetti(true);
       
       // Update persistent stars and unlocked worlds
       const updatedStars = [...playStarCounts];
       updatedStars[activeWorld] = Math.max(updatedStars[activeWorld] || 0, finalStars);
       
       let nextUnlocked = playUnlockedWorld;
-      // Unlock next world if they get at least 6/10 (1 star)
       if (levelScore >= 6 && activeWorld === playUnlockedWorld && playUnlockedWorld < 9) {
         nextUnlocked = playUnlockedWorld + 1;
       }
@@ -176,7 +197,7 @@ export default function PlayPhase({ session, setSession, onNext, addXP, audioEna
         narrate(completeScript, audioEnabled);
       }, 800);
 
-      // Trigger Badge Modal if completing the final world (World 10)
+      // Trigger Badge Modal if completing World 10
       if (activeWorld === 9 && levelScore >= 6) {
         setTimeout(() => {
           setShowBadgeModal(true);
@@ -189,6 +210,7 @@ export default function PlayPhase({ session, setSession, onNext, addXP, audioEna
     sounds.click();
     setActiveWorld(null);
     setLevelState(null);
+    setShowConfetti(false);
   };
 
   const renderVisualArea = (currentQ) => {
@@ -241,8 +263,8 @@ export default function PlayPhase({ session, setSession, onNext, addXP, audioEna
     return (
       <div className="play-phase">
         <div className="play-header">
-          <div className="play-xp-badge">🎮 Phase 4: Play</div>
-          <h2 className="play-title" style={{ color: 'var(--gold)', marginTop: '8px' }}>IntelliPlay™ World Map</h2>
+          <div className="play-xp-badge">🎮 Phase 4: Practice</div>
+          <h2 className="play-title" style={{ color: 'var(--gold)', marginTop: '8px' }}>Practice World Map</h2>
           <p className="play-subtitle">Complete levels by earning stars to unlock new worlds!</p>
           <div style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginTop: '6px', fontWeight: '600' }}>
             Total Stars: ⭐ <strong>{totalStars} / 30</strong>
@@ -290,7 +312,7 @@ export default function PlayPhase({ session, setSession, onNext, addXP, audioEna
                 
                 {isUnlocked && (
                   <Button variant="primary" className="btn-sm world-play-btn" style={{ background: world.color, border: 'none', color: 'white' }}>
-                    <Play size={12} fill="white" /> Play
+                    <Play size={12} fill="white" /> Practice
                   </Button>
                 )}
               </div>
@@ -317,6 +339,7 @@ export default function PlayPhase({ session, setSession, onNext, addXP, audioEna
 
   return (
     <div className="play-phase">
+      {showConfetti && <Confetti duration={3500} />}
       
       {/* Active Level HUD */}
       <div className="hud">
@@ -365,7 +388,7 @@ export default function PlayPhase({ session, setSession, onNext, addXP, audioEna
       {levelState === 'complete' && (
         <Card className="world-complete-card">
           <div className="world-complete-icon">🏆</div>
-          <h2 className="world-complete-title">World Completed!</h2>
+          <h2 className="world-complete-title">Level Complete!</h2>
           <div className="world-complete-score">Score: {score} / 10</div>
           
           <div className="world-complete-stars">
@@ -384,7 +407,7 @@ export default function PlayPhase({ session, setSession, onNext, addXP, audioEna
           </div>
 
           <p style={{ fontSize: '0.95rem', color: 'var(--text-secondary)', marginBottom: '16px' }}>
-            {score >= 6 ? 'Congratulations! You unlocked the next world!' : 'Try again to earn at least 1 star and unlock the next world.'}
+            {score >= 6 ? 'Fantastic Work! You unlocked the next world!' : 'Try again to earn at least 1 star and unlock the next world.'}
           </p>
 
           <Button onClick={handleReturnToMap} variant="primary" className="btn-md">
@@ -408,15 +431,32 @@ export default function PlayPhase({ session, setSession, onNext, addXP, audioEna
         </Card>
       )}
 
-      {/* active quiz view */}
+      {/* Active quiz view */}
       {!levelState && currentQ && (
         <div style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
           <Card className="question-card">
             {/* Visual Shape Renderer */}
             {renderVisualArea(currentQ)}
 
-            {/* Prompt text */}
-            <p className="question-text">{currentQ.questionText}</p>
+            {/* Prompt text with audio narrator button */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+              <p className="question-text" style={{ margin: 0 }}>{currentQ.questionText}</p>
+              <button 
+                className="speaker-btn" 
+                onClick={handleSpeakQuestion}
+                title="Listen to question"
+                aria-label="Listen to question"
+              >
+                <Volume2 size={18} color="var(--gold)" />
+              </button>
+            </div>
+
+            {/* Explicit Hint Button */}
+            <div style={{ display: 'flex', justifyContent: 'center', margin: '12px 0 16px' }}>
+              <button className="hint-btn" onClick={handleOpenHint}>
+                <Lightbulb size={16} color="var(--gold)" /> 💡 Hint
+              </button>
+            </div>
 
             {/* Options grid */}
             <div className="options-grid">
@@ -425,6 +465,7 @@ export default function PlayPhase({ session, setSession, onNext, addXP, audioEna
                 const isCorrect = opt === currentQ.correctAnswer;
                 
                 let btnClass = 'option-btn';
+                if (isSelected) btnClass += ' selected';
                 if (revealedCorrect && isCorrect) btnClass += ' correct';
                 else if (wrongAttempts.includes(idx)) btnClass += ' wrong';
                 else if (revealedCorrect) btnClass += ' disabled';
@@ -441,17 +482,69 @@ export default function PlayPhase({ session, setSession, onNext, addXP, audioEna
                 );
               })}
             </div>
-
-            {/* progressive hints */}
-            {showHint === 'hint1' && (
-              <div className="hint-text">💡 Hint: {currentQ.hint1}</div>
-            )}
-            {showHint === 'hint2' && (
-              <div className="hint-text" style={{ color: 'var(--coral)' }}>💡 Helper: {currentQ.hint2}</div>
-            )}
           </Card>
         </div>
       )}
+
+      {/* Hint Modal */}
+      <PopupModal
+        isOpen={activeModal === 'hint'}
+        onClose={() => setActiveModal(null)}
+        title="Question Hint"
+        icon="💡"
+        variant="hint"
+        audioText={currentQ?.hint1}
+        audioEnabled={audioEnabled}
+        confirmText="Got it!"
+      >
+        <p style={{ margin: '8px 0', fontSize: '1rem' }}>
+          {currentQ?.hint1}
+        </p>
+        {currentQ?.hint2 && (
+          <p style={{ marginTop: '8px', fontSize: '0.9rem', color: 'var(--gold-light)' }}>
+            <strong>Extra Helper:</strong> {currentQ.hint2}
+          </p>
+        )}
+      </PopupModal>
+
+      {/* Success Feedback Modal */}
+      <PopupModal
+        isOpen={activeModal === 'feedback_correct'}
+        onClose={advanceQuestion}
+        title="Excellent!"
+        icon="🎉"
+        variant="success"
+        audioText="Excellent! That's correct!"
+        audioEnabled={audioEnabled}
+        confirmText="Next Question ➔"
+        onConfirm={advanceQuestion}
+      >
+        <p style={{ fontSize: '1rem', color: 'var(--green-light)', fontWeight: 'bold' }}>
+          Correct Answer! +10 XP
+        </p>
+        <p style={{ marginTop: '8px', fontSize: '0.9rem' }}>
+          {currentQ?.explanation}
+        </p>
+      </PopupModal>
+
+      {/* Wrong Feedback Modal */}
+      <PopupModal
+        isOpen={activeModal === 'feedback_wrong'}
+        onClose={() => setActiveModal(null)}
+        title="Not Quite Right"
+        icon="🤔"
+        variant="error"
+        audioText={currentQ?.hint1}
+        audioEnabled={audioEnabled}
+        confirmText="Try Again"
+      >
+        <p style={{ fontSize: '0.95rem', color: 'var(--red-light)' }}>
+          Take a close look and test the corner carefully!
+        </p>
+        <p style={{ marginTop: '8px', fontSize: '0.9rem' }}>
+          💡 <strong>Hint:</strong> {currentQ?.hint1}
+        </p>
+      </PopupModal>
 
       {/* Special graduates Badge Modal */}
       {showBadgeModal && (

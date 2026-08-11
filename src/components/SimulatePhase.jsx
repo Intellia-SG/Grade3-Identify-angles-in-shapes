@@ -4,7 +4,7 @@ import Button from './shared/Button';
 import AngleTester from './simulation/AngleTester';
 import ShapeExplorer from './simulation/ShapeExplorer';
 import AngleSorter from './simulation/AngleSorter';
-import { Sparkles, CheckCircle2, Play } from 'lucide-react';
+import { CheckCircle2, Play } from 'lucide-react';
 import { narrate, stopNarration, sounds } from '../utils/audio';
 import { 
   simulateStationAIntro, 
@@ -91,20 +91,20 @@ export default function SimulatePhase({ session, setSession, onNext, addXP, audi
 
   return (
     <div className="simulate-phase">
-      <div className="simulate-header" style={{ marginBottom: '8px' }}>
-        <div className="simulate-label" style={{ background: 'var(--purple-light)', display: 'inline-block', padding: '2px 12px', fontSize: '0.9rem', borderRadius: 'var(--radius-full)', color: 'white' }}>Phase 3: Simulate</div>
-        <h2 style={{ fontFamily: 'var(--font-display)', color: 'white', marginTop: '2px', fontSize: '1.5rem' }}>Angle Tester Sandbox</h2>
+      <div className="simulate-header" style={{ marginBottom: '12px' }}>
+        <div className="simulate-label" style={{ background: 'var(--purple-light)', display: 'inline-block', padding: '6px 18px', fontSize: '1.05rem', borderRadius: 'var(--radius-full)', color: 'white', fontWeight: 'bold' }}>Phase 3: Simulate</div>
+        <h2 style={{ fontFamily: 'var(--font-display)', color: 'white', marginTop: '6px', fontSize: '2.1rem', fontWeight: '800' }}>Angle Sandbox & Station Labs</h2>
       </div>
 
       {/* Terminal tabs */}
       <div 
         style={{ 
           display: 'flex', 
-          gap: '8px', 
+          gap: '12px', 
           justifyContent: 'center', 
-          marginBottom: '12px',
+          marginBottom: '16px',
           width: '100%',
-          maxWidth: '560px'
+          maxWidth: '760px'
         }}
       >
         {[
@@ -121,10 +121,10 @@ export default function SimulatePhase({ session, setSession, onNext, addXP, audi
               onClick={() => handleSelectStation(idx)}
               style={{
                 flex: 1,
-                padding: '6px 8px',
-                borderRadius: '12px',
+                padding: '10px 12px',
+                borderRadius: '16px',
                 background: isActive ? 'var(--bg-card-solid)' : 'rgba(255,255,255,0.06)',
-                border: isActive ? '2px solid var(--purple-light)' : '1px solid rgba(255,255,255,0.1)',
+                border: isActive ? '2px solid var(--gold)' : '1px solid rgba(255,255,255,0.12)',
                 color: 'white',
                 cursor: 'pointer',
                 textAlign: 'center',
@@ -132,14 +132,14 @@ export default function SimulatePhase({ session, setSession, onNext, addXP, audi
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
-                gap: '2px'
+                gap: '4px'
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.8rem', fontWeight: 'bold' }}>
-                {isDone && <CheckCircle2 size={12} color="var(--green-light)" fill="none" />}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '1rem', fontWeight: 'bold' }}>
+                {isDone && <CheckCircle2 size={16} color="var(--green-light)" fill="none" />}
                 <span>{station.label}</span>
               </div>
-              <span style={{ fontSize: '0.6rem', color: isActive ? 'rgba(255,255,255,0.8)' : 'var(--text-muted)' }}>
+              <span style={{ fontSize: '0.8rem', color: isActive ? 'rgba(255,255,255,0.9)' : 'var(--text-muted)', fontWeight: '600' }}>
                 {station.desc}
               </span>
             </button>
@@ -148,7 +148,7 @@ export default function SimulatePhase({ session, setSession, onNext, addXP, audi
       </div>
 
       {/* active station content card */}
-      <Card style={{ width: '100%', maxWidth: '560px', padding: '16px 20px', background: 'var(--bg-card)' }}>
+      <Card style={{ width: '100%', maxWidth: '760px', padding: '24px 28px', background: 'var(--bg-card)' }}>
         {activeStation === 0 && (
           <AngleTester 
             onComplete={() => handleStationComplete(0)} 
@@ -173,43 +173,40 @@ export default function SimulatePhase({ session, setSession, onNext, addXP, audi
 
         {/* Next Station button */}
         {!allStationsDone && (
-          <div style={{ width: '100%', display: 'flex', justifyContent: 'flex-end', marginTop: '12px', minHeight: '32px' }}>
+          <div style={{ width: '100%', display: 'flex', justifyContent: 'flex-end', marginTop: '16px', minHeight: '40px' }}>
             {completed[activeStation] ? (
               <Button 
                 onClick={handleNextStation} 
                 variant="primary" 
                 className="btn-sm"
                 style={{ 
-                  width: '90px',
-                  height: '32px',
-                  padding: '4px 10px',
-                  fontSize: '0.8rem',
-                  lineHeight: '1',
+                  padding: '10px 24px',
+                  fontSize: '1.05rem',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center'
                 }}
               >
-                Next
+                Next Station ➔
               </Button>
             ) : (
-              <div style={{ height: '32px' }} />
+              <div style={{ height: '40px' }} />
             )}
           </div>
         )}
 
         {/* Unlock play phase button */}
         {allStationsDone && (
-          <div style={{ width: '100%', display: 'flex', justifyContent: 'center', marginTop: '16px' }}>
+          <div style={{ width: '100%', display: 'flex', justifyContent: 'center', marginTop: '20px' }}>
             <Button 
               onClick={onNext} 
               variant="primary" 
-              className="btn-md"
+              className="btn-lg"
               style={{ 
-                width: '260px'
+                width: '320px'
               }}
             >
-              <Play size={20} fill="#1a1a2e" /> Play Phase unlocked!
+              <Play size={24} fill="#1a1a2e" /> Practice Phase unlocked!
             </Button>
           </div>
         )}

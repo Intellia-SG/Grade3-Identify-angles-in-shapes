@@ -25,9 +25,7 @@ const SHAPE_MAPPINGS = {
 
 export default function AngleSorter({ onComplete, addXP, audioEnabled }) {
   // We will sort these 6 shapes
-  const [shapesToSort, setShapesToSort] = useState(() => {
-    return SHAPES.filter(s => ['square', 'rectangle', 'right_triangle', 'acute_triangle', 'obtuse_triangle', 'parallelogram'].includes(s.id));
-  });
+  const shapesToSort = SHAPES.filter(s => ['square', 'rectangle', 'right_triangle', 'acute_triangle', 'obtuse_triangle', 'parallelogram'].includes(s.id));
 
   const [selectedShape, setSelectedShape] = useState(null);
   const [sortedMap, setSortedMap] = useState({}); // shapeId -> binId
@@ -65,19 +63,19 @@ export default function AngleSorter({ onComplete, addXP, audioEnabled }) {
   const isSorterDone = unsortedShapes.length === 0;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', gap: '16px', position: 'relative' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', gap: '20px', position: 'relative' }}>
       <div className="simulate-tip">
         📦 <strong>Station C:</strong> Tap a shape card, then tap the correct classification bin to sort it!
       </div>
 
       {/* Unsorted Shape Pool */}
       {!isSorterDone && (
-        <Card style={{ padding: '16px', width: '100%', maxWidth: '560px', background: 'rgba(255,255,255,0.03)' }}>
-          <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '10px', textAlign: 'center', fontWeight: 'bold' }}>
+        <Card style={{ padding: '20px', width: '100%', maxWidth: '680px', background: 'rgba(255,255,255,0.03)' }}>
+          <div style={{ fontSize: '1.05rem', color: 'var(--text-secondary)', marginBottom: '14px', textAlign: 'center', fontWeight: 'bold' }}>
             Choose a shape card to sort:
           </div>
           
-          <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: '16px', justifyContent: 'center', flexWrap: 'wrap' }}>
             {unsortedShapes.map(s => {
               const isSelected = selectedShape?.id === s.id;
               return (
@@ -85,25 +83,27 @@ export default function AngleSorter({ onComplete, addXP, audioEnabled }) {
                   key={s.id}
                   onClick={() => handleShapeSelect(s)}
                   style={{
-                    padding: '6px',
-                    borderRadius: '12px',
+                    padding: '8px',
+                    borderRadius: '16px',
                     background: 'rgba(255,255,255,0.06)',
-                    border: isSelected ? '3px solid var(--gold)' : '1.5px solid rgba(255,255,255,0.1)',
+                    border: isSelected ? '3px solid var(--gold)' : '1.5px solid rgba(255,255,255,0.12)',
                     cursor: 'pointer',
                     display: 'flex',
                     flexDirection: 'column',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    width: '75px',
-                    height: '75px',
+                    width: '100px',
+                    height: '100px',
                     transition: 'transform 0.2s',
                     transform: isSelected ? 'scale(1.08)' : 'scale(1)'
                   }}
                 >
-                  <div style={{ width: '40px', height: '40px', pointerEvents: 'none' }}>
-                    <ShapeSVG shape={s} scale={0.55} />
+                  <div style={{ width: '60px', height: '60px' }}>
+                    <ShapeSVG shape={s} style={{ maxWidth: '60px', maxHeight: '60px' }} />
                   </div>
-                  <span style={{ fontSize: '0.65rem', fontWeight: 'bold', marginTop: '2px' }}>{s.name}</span>
+                  <span style={{ fontSize: '0.85rem', fontWeight: 'bold', marginTop: '4px', textAlign: 'center' }}>
+                    {s.name}
+                  </span>
                 </div>
               );
             })}
@@ -111,51 +111,55 @@ export default function AngleSorter({ onComplete, addXP, audioEnabled }) {
         </Card>
       )}
 
-      {/* Sorting Bins */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px', width: '100%', maxWidth: '560px' }}>
+      {/* Classification Bins */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px', width: '100%', maxWidth: '680px' }}>
         {BINS.map(bin => {
-          // Find shapes currently sorted into this bin
-          const shapesInBin = shapesToSort.filter(s => sortedMap[s.id] === bin.id);
+          const sortedInBin = shapesToSort.filter(s => sortedMap[s.id] === bin.id);
+          const isTargetBin = selectedShape !== null;
 
           return (
-            <div 
+            <div
               key={bin.id}
-              onClick={() => selectedShape && handleBinSelect(bin.id)}
+              onClick={() => handleBinSelect(bin.id)}
               style={{
-                background: 'rgba(30, 30, 80, 0.45)',
-                border: selectedShape ? `2px dashed ${bin.color}` : '1.5px solid rgba(255,255,255,0.1)',
-                borderRadius: '16px',
-                padding: '12px 8px',
-                textAlign: 'center',
-                cursor: selectedShape ? 'pointer' : 'default',
-                minHeight: '125px',
+                background: 'rgba(18, 18, 58, 0.85)',
+                border: `2px dashed ${bin.color}`,
+                borderRadius: '20px',
+                padding: '18px 12px',
+                minHeight: '170px',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
+                cursor: isTargetBin ? 'pointer' : 'default',
                 transition: 'all 0.2s',
-                transform: selectedShape ? 'scale(1.01)' : 'scale(1)',
-                boxShadow: selectedShape ? `0 0 10px ${bin.color}22` : 'none'
+                boxShadow: isTargetBin ? '0 4px 16px rgba(0,0,0,0.3)' : 'none'
               }}
             >
-              <div style={{ fontSize: '0.85rem', fontWeight: 'bold', color: bin.color }}>{bin.title}</div>
-              <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', marginBottom: '8px' }}>{bin.desc}</div>
-              
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', justifyContent: 'center', width: '100%' }}>
-                {shapesInBin.map(s => (
+              <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.1rem', fontWeight: 'bold', color: bin.color, textAlign: 'center', marginBottom: '4px' }}>
+                {bin.title}
+              </div>
+              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '12px', textAlign: 'center', fontWeight: '600' }}>
+                {bin.desc}
+              </div>
+
+              {/* Shapes sorted in this bin */}
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center', width: '100%' }}>
+                {sortedInBin.map(s => (
                   <div 
                     key={s.id}
                     style={{
+                      padding: '4px 10px',
                       background: 'rgba(255,255,255,0.08)',
-                      padding: '4px 8px',
-                      borderRadius: '8px',
-                      fontSize: '0.7rem',
+                      borderRadius: '12px',
+                      fontSize: '0.85rem',
+                      fontWeight: 'bold',
                       display: 'flex',
                       alignItems: 'center',
-                      gap: '4px'
+                      gap: '4px',
+                      animation: 'popIn 0.3s ease'
                     }}
                   >
-                    <span>📐</span>
-                    <span>{s.name}</span>
+                    <span>✓</span> {s.name}
                   </div>
                 ))}
               </div>
@@ -164,34 +168,27 @@ export default function AngleSorter({ onComplete, addXP, audioEnabled }) {
         })}
       </div>
 
-      {/* correctness overlay inside sorter */}
+      {/* Correctness feed banner inside station */}
       {showFeedback && (
         <div 
-          style={{ 
-            position: 'absolute', 
-            inset: 0, 
-            background: 'rgba(0,0,0,0.6)', 
-            display: 'flex', 
-            alignItems: 'center', 
-            justifyContent: 'center', 
-            borderRadius: '16px',
-            zIndex: 100
-          }}
+          className="feedback-overlay"
+          style={{ position: 'absolute', width: '100%', height: '100%', borderRadius: '16px', background: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100 }}
         >
-          <div style={{ fontSize: '1.6rem', fontWeight: 'bold', color: showFeedback === 'correct' ? 'var(--green-light)' : 'var(--red-light)' }}>
-            {showFeedback === 'correct' ? '✨ Placed Correctly!' : '❌ Try another bin!'}
+          <div style={{ fontSize: '2rem', fontWeight: 'bold', color: showFeedback === 'correct' ? 'var(--green-light)' : 'var(--red-light)', animation: 'bounceIn 0.3s ease' }}>
+            {showFeedback === 'correct' ? '🎉 Correct! Well done!' : '❌ Let\'s check again!'}
           </div>
         </div>
       )}
 
+      {/* Completion trigger */}
       {isSorterDone && (
         <Button 
           onClick={onComplete} 
           variant="green" 
-          className="btn-sm"
-          style={{ marginTop: '8px', animation: 'bounceIn 0.5s ease' }}
+          className="btn-lg"
+          style={{ marginTop: '12px', animation: 'bounceIn 0.5s ease' }}
         >
-          Complete Station C!
+          Complete Station C! 🎉
         </Button>
       )}
     </div>

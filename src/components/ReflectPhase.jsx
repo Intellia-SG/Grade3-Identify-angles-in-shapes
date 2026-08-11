@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import Card from './shared/Card';
 import Button from './shared/Button';
-import { Award, Star, Heart, FileText, Check } from 'lucide-react';
+import Confetti from './shared/Confetti';
+import { Award, Star, FileText } from 'lucide-react';
 import { sounds, speak, stopNarration, narrate } from '../utils/audio';
 import { 
   reflectIntroNarration, 
@@ -61,6 +62,7 @@ export default function ReflectPhase({ session, setSession, addXP, audioEnabled,
 
   return (
     <div className="reflect-phase" style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+      {step === 2 && <Confetti duration={4000} />}
       
       {step === 0 && (
         <Card style={{ width: '100%', maxWidth: '500px', padding: '24px', background: 'var(--bg-card)' }}>
@@ -70,7 +72,7 @@ export default function ReflectPhase({ session, setSession, addXP, audioEnabled,
           </div>
           
           <p style={{ fontSize: '0.95rem', color: 'var(--text-secondary)', marginBottom: '16px', lineHeight: '1.5' }}>
-            Mei Ling wants to know: <strong>What is the most interesting thing you learned about angles in shapes today?</strong>
+            <strong>Wei Ming</strong> wants to know: <strong>What is the most interesting thing you learned about angles in shapes today?</strong>
           </p>
 
           <form onSubmit={handleJournalSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>

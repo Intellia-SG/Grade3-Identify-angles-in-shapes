@@ -17,7 +17,7 @@ const PHASE_LABELS = {
   wonder: 'Wonder',
   story: 'Story',
   simulate: 'Simulate',
-  play: 'Play',
+  play: 'Practice',
   reflect: 'Reflect'
 };
 
@@ -107,37 +107,26 @@ export default function App() {
     setSession(prev => ({ ...prev, currentPhase: 'wonder' }));
   };
 
-  const currentPhaseIndex = PHASES.indexOf(session.currentPhase);
-
   return (
     <div className={`app-container ${session.currentPhase === 'intro' ? 'no-scroll' : ''}`}>
       {/* Background drifting symbols */}
       <FloatingNumbers />
 
-      {/* Floating Control buttons */}
-      <button 
-        className="audio-toggle-btn" 
-        onClick={toggleAudio} 
-        title={audioEnabled ? "Mute audio" : "Unmute audio"}
-        aria-label={audioEnabled ? "Mute audio" : "Unmute audio"}
-      >
-        {audioEnabled ? <Volume2 color="#ffffff" size={20} /> : <VolumeX color="rgba(255,255,255,0.6)" size={20} />}
-      </button>
-
       {session.currentPhase !== 'intro' && (
         <>
-          <button className="home-btn" onClick={handleGoHome}>
-            <Home size={16} /> Home
-          </button>
-          
-          <button 
-            className="home-btn" 
-            style={{ left: '110px' }} 
-            onClick={handleResetSession} 
-            title="Reset Lesson Progress"
-          >
-            <RefreshCw size={14} /> Reset
-          </button>
+          <div className="top-left-controls">
+            <button className="home-btn" onClick={handleGoHome}>
+              <Home size={16} /> Home
+            </button>
+            
+            <button 
+              className="home-btn reset-btn" 
+              onClick={handleResetSession} 
+              title="Reset Lesson Progress"
+            >
+              <RefreshCw size={14} /> Reset
+            </button>
+          </div>
 
           {/* Top Journey Tracker */}
           <div className="journey-bar">
@@ -179,60 +168,73 @@ export default function App() {
         <div className="xp-popup">+{showXpPopup} XP</div>
       )}
 
-      {/* Core Phase Rendering */}
-      {session.currentPhase === 'intro' && (
-        <IntroScreen 
-          onStart={handleStartJourney} 
-          audioEnabled={audioEnabled}
-          toggleAudio={toggleAudio}
-        />
-      )}
+      {/* Main Content Wrapper with Top-Right Audio Button */}
+      <div className="phase-wrapper">
+        <button 
+          className="audio-toggle-btn" 
+          onClick={toggleAudio} 
+          title={audioEnabled ? "Mute audio" : "Unmute audio"}
+          aria-label={audioEnabled ? "Mute audio" : "Unmute audio"}
+        >
+          {audioEnabled ? <Volume2 color="#ffc107" size={22} /> : <VolumeX color="rgba(255,255,255,0.5)" size={22} />}
+        </button>
 
-      {session.currentPhase === 'wonder' && (
-        <WonderPhase 
-          onNext={() => setPhase('story')} 
-          audioEnabled={audioEnabled}
-        />
-      )}
+        {/* Core Phase Rendering */}
+        {session.currentPhase === 'intro' && (
+          <IntroScreen 
+            onStart={handleStartJourney} 
+            onSelectPhase={(phase) => setPhase(phase)}
+            audioEnabled={audioEnabled}
+            toggleAudio={toggleAudio}
+          />
+        )}
 
-      {session.currentPhase === 'story' && (
-        <StoryPhase 
-          session={session}
-          setSession={setSession}
-          onNext={() => setPhase('simulate')} 
-          audioEnabled={audioEnabled}
-        />
-      )}
+        {session.currentPhase === 'wonder' && (
+          <WonderPhase 
+            onNext={() => setPhase('story')} 
+            audioEnabled={audioEnabled}
+          />
+        )}
 
-      {session.currentPhase === 'simulate' && (
-        <SimulatePhase 
-          session={session}
-          setSession={setSession}
-          onNext={() => setPhase('play')} 
-          addXP={addXP}
-          audioEnabled={audioEnabled}
-        />
-      )}
+        {session.currentPhase === 'story' && (
+          <StoryPhase 
+            session={session}
+            setSession={setSession}
+            onNext={() => setPhase('simulate')} 
+            audioEnabled={audioEnabled}
+          />
+        )}
 
-      {session.currentPhase === 'play' && (
-        <PlayPhase 
-          session={session}
-          setSession={setSession}
-          onNext={() => setPhase('reflect')} 
-          addXP={addXP}
-          audioEnabled={audioEnabled}
-        />
-      )}
+        {session.currentPhase === 'simulate' && (
+          <SimulatePhase 
+            session={session}
+            setSession={setSession}
+            onNext={() => setPhase('play')} 
+            addXP={addXP}
+            audioEnabled={audioEnabled}
+          />
+        )}
 
-      {session.currentPhase === 'reflect' && (
-        <ReflectPhase 
-          session={session}
-          setSession={setSession}
-          addXP={addXP}
-          audioEnabled={audioEnabled}
-          onRestart={handleResetSession}
-        />
-      )}
+        {session.currentPhase === 'play' && (
+          <PlayPhase 
+            session={session}
+            setSession={setSession}
+            onNext={() => setPhase('reflect')} 
+            addXP={addXP}
+            audioEnabled={audioEnabled}
+          />
+        )}
+
+        {session.currentPhase === 'reflect' && (
+          <ReflectPhase 
+            session={session}
+            setSession={setSession}
+            addXP={addXP}
+            audioEnabled={audioEnabled}
+            onRestart={handleResetSession}
+          />
+        )}
+      </div>
     </div>
   );
 }

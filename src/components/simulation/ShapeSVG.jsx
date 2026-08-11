@@ -21,8 +21,8 @@ export default function ShapeSVG({
       style={{ 
         width: '100%', 
         height: '100%', 
-        maxWidth: '240px',
-        maxHeight: '240px',
+        maxWidth: '320px',
+        maxHeight: '320px',
         transform: `scale(${scale})`, 
         transition: 'transform 0.3s ease',
         overflow: 'visible',
@@ -40,7 +40,7 @@ export default function ShapeSVG({
       {/* Main shape body */}
       <polygon 
         points={pointsString} 
-        fill="rgba(99, 102, 241, 0.12)" 
+        fill="rgba(99, 102, 241, 0.15)" 
         stroke="var(--purple-light)" 
         strokeWidth="4"
         strokeLinejoin="round" 
@@ -59,7 +59,7 @@ export default function ShapeSVG({
               <circle
                 cx={v.point[0]}
                 cy={v.point[1]}
-                r={isHighlighted ? 14 : 10}
+                r={isHighlighted ? 16 : 12}
                 fill="none"
                 stroke={color}
                 strokeWidth="2.5"
@@ -71,7 +71,7 @@ export default function ShapeSVG({
             <circle
               cx={v.point[0]}
               cy={v.point[1]}
-              r="7"
+              r="8.5"
               fill={color}
               stroke="var(--bg-dark)"
               strokeWidth="2"
@@ -81,9 +81,9 @@ export default function ShapeSVG({
             {/* Label identifier */}
             <text
               x={v.point[0]}
-              y={v.point[1] - 12}
-              fill="rgba(255, 255, 255, 0.8)"
-              fontSize="12"
+              y={v.point[1] - 14}
+              fill="rgba(255, 255, 255, 0.95)"
+              fontSize="14"
               fontWeight="bold"
               textAnchor="middle"
               pointerEvents="none"

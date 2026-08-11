@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import Card from './shared/Card';
 import Button from './shared/Button';
-import { ArrowLeft, ArrowRight, Volume2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { narrate, stopNarration, sounds } from '../utils/audio';
 import { getStoryNarration } from '../utils/narration';
 
@@ -21,6 +21,7 @@ export default function StoryPhase({ session, setSession, onNext, audioEnabled }
     }, 200);
 
     return () => {
+      clearTimeout(timer);
       audioQueue.cancel();
       stopNarration();
     };
@@ -44,14 +45,14 @@ export default function StoryPhase({ session, setSession, onNext, audioEnabled }
 
   const getStoryText = () => {
     const texts = [
-      "Mei Ling is building a kite from paper shapes with her grandfather at the void deck.",
-      "Her grandfather shows her a right-angle tester. \"We can use this corner of paper to check if any angle is a right angle!\"",
-      "They test the square paper. All four corners match the right-angle tester exactly. A square has four right angles!",
-      "Next, they look at a rectangle. Its corners also match the right-angle tester. A rectangle has four right angles too!",
-      "Then, Mei Ling tests a right triangle. One corner matches the tester exactly. But the other two corners are smaller than the tester!",
-      "Some shapes have corners that are wider. Mei Ling finds that the side corners of a kite are wider than the tester. These are greater than a right angle!",
-      "By using the tester, they can classify any corner as a right angle, an angle smaller than a right angle, or an angle greater than a right angle!",
-      "Now their kite is ready to fly high in the sky! Mei Ling is excited to spot more angles in shapes all around her!"
+      <><strong>Wei Ming</strong> is building a kite from paper shapes with her grandfather at the void deck.</>,
+      <>Her grandfather shows her a <strong>right-angle tester</strong>. "We can use this corner of paper to check if any angle is a <strong>right angle</strong>!"</>,
+      <>They test the <strong>square paper</strong>. All four corners match the <strong>right-angle tester</strong> exactly. A square has <strong>four right angles</strong>!</>,
+      <>Next, they look at a <strong>rectangle</strong>. Its corners also match the <strong>right-angle tester</strong>. A rectangle has <strong>four right angles</strong> too!</>,
+      <>Then, <strong>Wei Ming</strong> tests a <strong>right triangle</strong>. One corner matches the tester exactly. But the other two corners are <strong>smaller than a right angle</strong>!</>,
+      <>Some shapes have corners that are wider. <strong>Wei Ming</strong> finds that the side corners of a kite are wider than the tester. These are <strong>greater than a right angle</strong>!</>,
+      <>By using the <strong>tester</strong>, they can classify any corner as a <strong>right angle</strong>, an angle <strong>smaller than a right angle</strong>, or an angle <strong>greater than a right angle</strong>!</>,
+      <>Now their kite is ready to fly high in the sky! <strong>Wei Ming</strong> is excited to spot more angles in shapes all around her!</>
     ];
     return texts[slideIndex];
   };
@@ -110,7 +111,7 @@ export default function StoryPhase({ session, setSession, onNext, audioEnabled }
                 fontWeight: '600'
               }}
             >
-              Mei Ling's Grandfather is narrating...
+              Wei Ming's Grandfather is narrating...
             </div>
           </div>
         </div>

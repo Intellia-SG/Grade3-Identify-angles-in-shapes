@@ -84,7 +84,7 @@ export async function getAudioUrl(text, style = 'statement') {
 
 // ─── Speak one segment ────────────────────────────────────────────────────────
 export function speak(text, enabled = true, style = 'statement') {
-  return new Promise(async (resolve) => {
+  return new Promise((resolve) => {
     if (!enabled || !text?.trim()) { resolve(); return; }
 
     currentPlayId++;
@@ -96,27 +96,30 @@ export function speak(text, enabled = true, style = 'statement') {
 
     isSpeaking = true;
 
-    try {
-      const url = await getAudioUrl(text, style);
+    (async () => {
+      try {
+        const url = await getAudioUrl(text, style);
 
-      if (myId !== currentPlayId) { isSpeaking = false; resolve(); return; } // superseded
+        if (myId !== currentPlayId) { isSpeaking = false; resolve(); return; } // superseded
 
-      if (url) {
-        const audio = new Audio(url);
-        currentAudio = audio;
-        audio.onended = () => { if (myId === currentPlayId) { isSpeaking = false; currentAudio = null; } resolve(); };
-        audio.onerror = () => { webSpeechFallback(text, style, resolve); };
-        try {
-          await audio.play();
-        } catch {
-          webSpeechFallback(text, style, resolve);
+        if (url) {
+          const audio = new Audio(url);
+          currentAudio = audio;
+          audio.onended = () => { if (myId === currentPlayId) { isSpeaking = false; currentAudio = null; } resolve(); };
+          audio.onerror = () => { webSpeechFallback(text, style, resolve); };
+          try {
+            await audio.play();
+            return;
+          } catch {
+            webSpeechFallback(text, style, resolve);
+            return;
+          }
         }
-        return;
-      }
-    } catch { /* fall through */ }
+      } catch { /* fall through */ }
 
-    // 3. Web Speech fallback
-    webSpeechFallback(text, style, resolve);
+      // 3. Web Speech fallback
+      webSpeechFallback(text, style, resolve);
+    })();
   });
 }
 

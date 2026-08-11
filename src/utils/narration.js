@@ -6,7 +6,7 @@ import { say, ask, cheer, emphasize, instruct, celebrate } from './audio.js';
 
 export const introNarration = () => [
   cheer("Welcome to Identifying Angles in Shapes!"),
-  say("Let's join Mei Ling and explore how lines meet at a point to make corners and angles."),
+  say("Let's join Wei Ming and explore how lines meet at a point to make corners and angles."),
   ask("Are you ready to find right angles, smaller angles, and greater angles?"),
   cheer("Let's get started on our learning journey!")
 ];
@@ -20,7 +20,7 @@ export const getStoryNarration = (slideIndex) => {
   const scripts = [
     // Slide 0
     [
-      say("Mei Ling is building a kite from paper shapes with her grandfather at the void deck.")
+      say("Wei Ming is building a kite from paper shapes with her grandfather at the void deck.")
     ],
     // Slide 1
     [
@@ -39,12 +39,12 @@ export const getStoryNarration = (slideIndex) => {
     ],
     // Slide 4
     [
-      say("Then, Mei Ling tests a right triangle. One corner matches the tester exactly."),
+      say("Then, Wei Ming tests a right triangle. One corner matches the tester exactly."),
       say("But the other two corners are narrower, and fit inside the tester! These are smaller than a right angle.")
     ],
     // Slide 5
     [
-      say("Some shapes have corners that are wider. Mei Ling finds that the side corners of a kite are wider than the tester."),
+      say("Some shapes have corners that are wider. Wei Ming finds that the side corners of a kite are wider than the tester."),
       say("Since they open wider, they are greater than a right angle!")
     ],
     // Slide 6
@@ -53,7 +53,7 @@ export const getStoryNarration = (slideIndex) => {
     ],
     // Slide 7
     [
-      say("Now their kite is ready to fly high in the sky! Mei Ling is excited to spot more angles in shapes all around her!"),
+      say("Now their kite is ready to fly high in the sky! Wei Ming is excited to spot more angles in shapes all around her!"),
       celebrate("With their kite soaring, they celebrate a wonderful day of math and fun!")
     ]
   ];

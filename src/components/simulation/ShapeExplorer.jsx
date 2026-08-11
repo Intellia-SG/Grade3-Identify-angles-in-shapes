@@ -79,12 +79,12 @@ export default function ShapeExplorer({ onComplete, addXP, audioEnabled }) {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', gap: '16px' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', gap: '20px' }}>
       <div className="simulate-tip">
         🔍 <strong>Station B:</strong> Tap any corner (marked A, B, C) on the shape, then select its angle type!
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '20px', width: '100%', maxWidth: '560px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '24px', width: '100%', maxWidth: '680px' }}>
         
         {/* Interactive Shape Display Card */}
         <Card 
@@ -93,108 +93,101 @@ export default function ShapeExplorer({ onComplete, addXP, audioEnabled }) {
             flexDirection: 'column', 
             alignItems: 'center', 
             justifyContent: 'center',
-            padding: '16px',
+            padding: '24px',
             background: 'rgba(255,255,255,0.04)',
-            minHeight: '210px',
+            minHeight: '280px',
             position: 'relative'
           }}
         >
-          <div style={{ fontSize: '1.1rem', fontWeight: 'bold', marginBottom: '8px', color: 'var(--gold)' }}>
+          <div style={{ fontSize: '1.1rem', fontWeight: 'bold', marginBottom: '10px', color: 'var(--gold)' }}>
             {activeShape.name}
           </div>
-          
-          <ShapeSVG 
-            shape={activeShape} 
-            highlightedVertexId={activeVertex?.id}
-            vertexColors={vertexColors}
-            onVertexClick={handleVertexClick}
-            scale={0.8}
-          />
-          
-          {!activeVertex && !isShapeDone && (
-            <div style={{ marginTop: '12px', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-              (Tap a corner to classify it)
-            </div>
-          )}
 
-          {showFeedback && (
-            <div 
-              style={{ 
-                position: 'absolute', 
-                inset: 0, 
-                background: 'rgba(0,0,0,0.7)', 
-                display: 'flex', 
-                alignItems: 'center', 
-                justifyContent: 'center', 
-                borderRadius: 'inherit' 
-              }}
-            >
-              <div style={{ fontSize: '1.4rem', fontWeight: 'bold', color: showFeedback === 'correct' ? 'var(--green-light)' : 'var(--red-light)' }}>
-                {showFeedback === 'correct' ? '✨ Correct!' : '❌ Try Again'}
-              </div>
-            </div>
-          )}
+          <div style={{ width: '100%', height: '220px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <ShapeSVG 
+              shape={activeShape}
+              highlightedVertexId={activeVertex?.id}
+              vertexColors={vertexColors}
+              onVertexClick={handleVertexClick}
+              style={{ maxWidth: '240px', maxHeight: '240px' }}
+            />
+          </div>
         </Card>
 
-        {/* Tally Sheet & Options Dashboard */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        {/* Action / Classification Panel */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', justifyContent: 'center' }}>
           
-          {/* Classification Options */}
+          {/* Tally Card */}
+          <Card style={{ padding: '18px', background: 'rgba(255,255,255,0.06)' }}>
+            <div style={{ fontSize: '1.05rem', fontWeight: 'bold', marginBottom: '10px', color: 'var(--text-secondary)' }}>
+              Angle Tally:
+            </div>
+            
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '1rem', fontWeight: 'bold' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--blue-bright)' }}>
+                <span>Square Corners (Right):</span>
+                <span>{tally.right}</span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--gold-light)' }}>
+                <span>Narrow Corners (Smaller):</span>
+                <span>{tally.smaller}</span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--coral)' }}>
+                <span>Wide Corners (Greater):</span>
+                <span>{tally.greater}</span>
+              </div>
+            </div>
+          </Card>
+
+          {/* Active Vertex Prompt & Options */}
           {activeVertex ? (
-            <Card style={{ padding: '12px', background: 'var(--bg-card-solid)', border: '1px solid rgba(255,255,255,0.15)' }}>
-              <div style={{ fontSize: '0.85rem', fontWeight: 'bold', marginBottom: '8px', textAlign: 'center' }}>
+            <Card style={{ padding: '18px', background: 'var(--bg-card-solid)', animation: 'slideUp 0.2s ease' }}>
+              <div style={{ fontSize: '1.1rem', fontWeight: 'bold', marginBottom: '12px' }}>
                 Classify Corner {activeVertex.label}:
               </div>
+              
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                <Button onClick={() => handleClassifyChoice('smaller')} variant="outline" className="btn-sm" style={{ borderColor: 'var(--gold)', color: 'var(--gold-light)' }}>
-                  Smaller than Right
+                <Button onClick={() => handleClassifyChoice('smaller')} variant="outline" className="btn-sm" style={{ borderColor: 'var(--gold)', color: 'var(--gold-light)', fontSize: '1rem' }}>
+                  Smaller than Right Angle
                 </Button>
-                <Button onClick={() => handleClassifyChoice('right')} variant="outline" className="btn-sm" style={{ borderColor: 'var(--blue-bright)', color: 'white' }}>
+                <Button onClick={() => handleClassifyChoice('right')} variant="outline" className="btn-sm" style={{ borderColor: 'var(--blue-bright)', color: 'white', fontSize: '1rem' }}>
                   Right Angle
                 </Button>
-                <Button onClick={() => handleClassifyChoice('greater')} variant="outline" className="btn-sm" style={{ borderColor: 'var(--coral)', color: 'var(--coral)' }}>
-                  Greater than Right
+                <Button onClick={() => handleClassifyChoice('greater')} variant="outline" className="btn-sm" style={{ borderColor: 'var(--coral)', color: 'var(--coral)', fontSize: '1rem' }}>
+                  Greater than Right Angle
                 </Button>
               </div>
             </Card>
           ) : (
-            <Card style={{ padding: '16px', background: 'rgba(255,255,255,0.06)', display: 'flex', alignItems: 'center', justifyContent: 'center', height: '120px', textAlign: 'center', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-              {isShapeDone ? '🎉 All corners classified!' : 'Tap a white corner dot on the shape to start classifying!'}
-            </Card>
+            <div style={{ padding: '14px', background: 'rgba(255,255,255,0.03)', borderRadius: '14px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '1.05rem', fontWeight: '600' }}>
+              👆 Tap any corner dot (A, B, C...) on the shape to classify it!
+            </div>
           )}
 
-          {/* Real-time Tally Dashboard */}
-          <Card style={{ padding: '14px', background: 'rgba(0,0,0,0.2)' }}>
-            <div style={{ fontSize: '0.8rem', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '8px', fontWeight: 'bold', letterSpacing: '0.5px' }}>
-              Angle Tally Sheet
-            </div>
-            
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.85rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '4px', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-                <span style={{ color: 'var(--blue-bright)', fontWeight: 'bold' }}>🟦 Right Angles:</span>
-                <span><strong>{tally.right}</strong></span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '4px', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-                <span style={{ color: 'var(--gold)', fontWeight: 'bold' }}>🟨 Smaller than Right:</span>
-                <span><strong>{tally.smaller}</strong></span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: 'var(--coral)', fontWeight: 'bold' }}>🟧 Greater than Right:</span>
-                <span><strong>{tally.greater}</strong></span>
-              </div>
-            </div>
-          </Card>
         </div>
       </div>
 
+      {/* Correctness feed banner inside station */}
+      {showFeedback && (
+        <div 
+          className="feedback-overlay"
+          style={{ position: 'absolute', width: '100%', height: '100%', borderRadius: '16px', background: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100 }}
+        >
+          <div style={{ fontSize: '2rem', fontWeight: 'bold', color: showFeedback === 'correct' ? 'var(--green-light)' : 'var(--red-light)', animation: 'bounceIn 0.3s ease' }}>
+            {showFeedback === 'correct' ? '🎉 Correct! Well done!' : '❌ Let\'s check again!'}
+          </div>
+        </div>
+      )}
+
+      {/* Progress Trigger button */}
       {isShapeDone && (
         <Button 
           onClick={handleNextShape} 
           variant="green" 
-          className="btn-sm"
-          style={{ marginTop: '8px', animation: 'bounceIn 0.5s ease' }}
+          className="btn-lg"
+          style={{ marginTop: '12px', animation: 'bounceIn 0.5s ease' }}
         >
-          {shapeIndex < testShapes.length - 1 ? 'Next Shape' : 'Complete Station B!'}
+          {shapeIndex < testShapes.length - 1 ? 'Next Shape ➔' : 'Complete Station B!'}
         </Button>
       )}
     </div>

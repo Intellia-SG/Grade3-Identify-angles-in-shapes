@@ -67,8 +67,7 @@ export function getSnappingRotation(vertexId, shape) {
   const prev = shape.vertices[prevIndex].point;
   const next = shape.vertices[nextIndex].point;
 
-  // Let's find vectors from curr to prev and curr to next
-  const v1 = [prev[0] - curr[0], prev[1] - curr[1]];
+  // Vector from curr to next
   const v2 = [next[0] - curr[0], next[1] - curr[1]];
 
   // We can choose the vector that is closer to the current pointer/tester angle,
