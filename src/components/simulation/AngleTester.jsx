@@ -286,14 +286,14 @@ export default function AngleTester({ onComplete, addXP, audioEnabled }) {
             Corner {snappedVertex.label} is snapped! How does it match the tester?
           </div>
           
-          <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
-            <Button onClick={() => handleClassify('smaller')} variant="outline" className="btn-sm" style={{ borderColor: 'var(--gold)', color: 'var(--gold-light)', fontSize: '1.1rem', padding: '12px 20px' }}>
+          <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', width: '100%', flexWrap: 'nowrap' }}>
+            <Button onClick={() => handleClassify('smaller')} variant="outline" className="btn-sm" style={{ flex: 1, borderColor: 'var(--gold)', color: 'var(--gold-light)', fontSize: '0.95rem', padding: '12px 8px', textAlign: 'center', whiteSpace: 'nowrap' }}>
               Smaller than Right Angle
             </Button>
-            <Button onClick={() => handleClassify('right')} variant="outline" className="btn-sm" style={{ borderColor: 'var(--blue-bright)', color: 'white', fontSize: '1.1rem', padding: '12px 20px' }}>
+            <Button onClick={() => handleClassify('right')} variant="outline" className="btn-sm" style={{ flex: 1, borderColor: 'var(--blue-bright)', color: 'white', fontSize: '0.95rem', padding: '12px 8px', textAlign: 'center', whiteSpace: 'nowrap' }}>
               Right Angle
             </Button>
-            <Button onClick={() => handleClassify('greater')} variant="outline" className="btn-sm" style={{ borderColor: 'var(--coral)', color: 'var(--coral)', fontSize: '1.1rem', padding: '12px 20px' }}>
+            <Button onClick={() => handleClassify('greater')} variant="outline" className="btn-sm" style={{ flex: 1, borderColor: 'var(--coral)', color: 'var(--coral)', fontSize: '0.95rem', padding: '12px 8px', textAlign: 'center', whiteSpace: 'nowrap' }}>
               Greater than Right Angle
             </Button>
           </div>

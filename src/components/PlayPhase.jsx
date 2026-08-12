@@ -8,7 +8,7 @@ import { getShapeById } from '../data/shapes';
 import { getQuestionsForWorld } from '../data/questionBank';
 import { sounds, speak, stopNarration, narrate } from '../utils/audio';
 import { worldIntros, worldCompletes, streakNarrations } from '../utils/narration';
-import { ShieldAlert, Award, Heart, Flame, ChevronRight, Lock, Play, Volume2, Lightbulb } from 'lucide-react';
+import { ShieldAlert, Award, Heart, Flame, ChevronRight, Lock, Play, Lightbulb } from 'lucide-react';
 
 const WORLDS = [
   { name: 'Kite Corner', desc: 'Identify right angles in simple shapes', icon: '🪁', color: '#6366f1' },
@@ -438,18 +438,8 @@ export default function PlayPhase({ session, setSession, onNext, addXP, audioEna
             {/* Visual Shape Renderer */}
             {renderVisualArea(currentQ)}
 
-            {/* Prompt text with audio narrator button */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
-              <p className="question-text" style={{ margin: 0 }}>{currentQ.questionText}</p>
-              <button 
-                className="speaker-btn" 
-                onClick={handleSpeakQuestion}
-                title="Listen to question"
-                aria-label="Listen to question"
-              >
-                <Volume2 size={18} color="var(--gold)" />
-              </button>
-            </div>
+            {/* Question prompt text */}
+            <p className="question-text">{currentQ.questionText}</p>
 
             {/* Explicit Hint Button */}
             <div style={{ display: 'flex', justifyContent: 'center', margin: '12px 0 16px' }}>
