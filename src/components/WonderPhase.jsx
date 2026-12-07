@@ -55,6 +55,16 @@ export default function WonderPhase({ onNext, audioEnabled }) {
           <HelpCircle className="wonder-qmark-icon" size={60} color="#ffffff" />
         </div>
 
+        {!revealed && (
+          <button
+            type="button"
+            className="wonder-click-here"
+            onClick={handleReveal}
+          >
+            Click here
+          </button>
+        )}
+
         {/* Step 2: Mascot & Bubble */}
         <div className={`wonder-mascot ${revealed ? 'visible' : ''}`}>
           <div className="mascot-container">
